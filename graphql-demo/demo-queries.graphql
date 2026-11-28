@@ -1,0 +1,167 @@
+# =====================================================================
+#  DEMO QUERIES — Lesson 5: GraphQL Fundamentals in NestJS
+#  Mở http://localhost:3000/graphql, copy từng block vào Playground
+# =====================================================================
+
+
+# ---------------------------------------------------------------------
+# DEMO 1 (Slide 4–5): REST — Over-fetching & Under-fetching
+# Mở trình duyệt / Postman:
+#   GET http://localhost:3000/rest/users/1          → trả về 8 field, chỉ cần 2
+#   GET http://localhost:3000/rest/users/1/posts    → request thứ 2
+#   GET http://localhost:3000/rest/posts/1/comments → request thứ 3 (waterfall)
+# ---------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------
+# DEMO 2 (Slide 6): GraphQL — client chọn đúng field, 1 request lấy cả posts
+# ---------------------------------------------------------------------
+query UserWithPosts {
+  author(id: 1) {
+    name
+    email
+    posts {
+      title
+    }
+  }
+}
+
+# Thử bỏ "posts" đi → nhìn terminal: chỉ còn 1 DB query (không over-fetch)
+
+
+# ---------------------------------------------------------------------
+# DEMO 3 (Slide 16): Property không có @Field() bị ẩn
+# → Lỗi: Cannot query field "password" on type "Author"
+# ---------------------------------------------------------------------
+query HiddenField {
+  authors {
+    name
+    password
+  }
+}
+
+
+# ---------------------------------------------------------------------
+# DEMO 4 (Slide 17): Query danh sách & theo ID
+# ---------------------------------------------------------------------
+query AllAuthors {
+  authors {
+    id
+    name
+    bio
+  }
+}
+
+query OneAuthor {
+  author(id: 2) {
+    id
+    name
+  }
+}
+
+
+# ---------------------------------------------------------------------
+# DEMO 5 (Slide 18): Mutation với Input Type
+# ---------------------------------------------------------------------
+mutation CreateAuthor {
+  createAuthor(input: { name: "Tran B", email: "tranb@example.com" }) {
+    id
+    name
+  }
+}
+
+# Dùng Variables (tab "QUERY VARIABLES" bên dưới Playground):
+#   { "input": { "name": "Pham D", "email": "d@example.com", "bio": "Mobile dev" } }
+mutation CreateAuthorWithVars($input: CreateAuthorInput!) {
+  createAuthor(input: $input) {
+    id
+    name
+    bio
+  }
+}
+
+
+# ---------------------------------------------------------------------
+# DEMO 6 (Slide 7): Error handling — lỗi nằm trong errors[]
+# ---------------------------------------------------------------------
+query NotFound {
+  author(id: 99) {
+    name
+  }
+}
+
+
+# ---------------------------------------------------------------------
+# DEMO 7 (Slide 19): N+1 Problem — NHÌN TERMINAL
+# 3 authors ⇒ 1 + 3 = 4 DB queries (thêm author nào là thêm 1 query)
+# ---------------------------------------------------------------------
+query NPlusOne {
+  authors {
+    name
+    posts {
+      title
+    }
+  }
+}
+
+# Bonus: query lồng 2 chiều (Graph) → N+1 còn tệ hơn
+query Nested {
+  posts {
+    title
+    author {
+      name
+      posts {
+        title
+      }
+    }
+  }
+}
+
+
+# ---------------------------------------------------------------------
+# DEMO 8 (Slide 20–22): Hands-on Lab — Products
+# ---------------------------------------------------------------------
+mutation CreateProduct {
+  createProduct(
+    input: {
+      name: "Laptop Dell XPS"
+      price: 25000000
+      description: "Laptop gaming cao cấp"
+    }
+  ) {
+    id
+    name
+    price
+  }
+}
+
+query GetProducts {
+  getProducts {
+    id
+    name
+    price
+    description
+  }
+}
+
+query GetProduct {
+  getProduct(id: 1) {
+    name
+    price
+  }
+}
+
+
+# ---------------------------------------------------------------------
+# DEMO 9 (Slide 22): Introspection — xem toàn bộ schema
+# ---------------------------------------------------------------------
+query Introspection {
+  __schema {
+    types {
+      name
+      fields {
+        name
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Author {
+  bio: String
+  email: String!
+  id: Int!
+  name: String!
+  posts: [Post!]!
+}
+
+input CreateAuthorInput {
+  bio: String
+  email: String!
+  name: String!
+}
+
+input CreateProductInput {
+  description: String
+  name: String!
+  price: Float!
+}
+
+type Mutation {
+  createAuthor(input: CreateAuthorInput!): Author!
+  createProduct(input: CreateProductInput!): Product!
+}
+
+type Post {
+  author: Author!
+  content: String
+  id: Int!
+  title: String!
+}
+
+type Product {
+  description: String
+  id: Int!
+  name: String!
+  price: Float!
+}
+
+type Query {
+  author(id: Int!): Author!
+  authors: [Author!]!
+  getProduct(id: Int!): Product
+  getProducts: [Product!]!
+  posts: [Post!]!
+}
